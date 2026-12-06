@@ -1,0 +1,155 @@
+{
+  "parameters": {
+    "part": "b8",
+    "shape": [
+      0,
+      110
+    ],
+    "transition": [
+      17,
+      20
+    ],
+    "shortMin": 70,
+    "longMin": 100,
+    "retainedWitness": {
+      "id": "w2",
+      "part": "b7",
+      "length": 12,
+      "cavity": "a"
+    },
+    "press": {
+      "sampleMin": 10,
+      "strengthMin": 8
+    },
+    "aliquots": [
+      [
+        5,
+        16
+      ],
+      [
+        21,
+        32
+      ]
+    ],
+    "experimentAt": 30,
+    "independent": [
+      "b4"
+    ],
+    "transitionUnits": "position",
+    "sameCavityQualifiedRanges": {
+      "a": [
+        0,
+        17
+      ],
+      "b": [
+        20,
+        110
+      ]
+    }
+  },
+  "devices": [
+    {
+      "id": "old",
+      "mode": "line",
+      "boot": 2,
+      "history": 6,
+      "receiptDepth": 1
+    },
+    {
+      "id": "new",
+      "mode": "binary",
+      "boot": 3,
+      "history": 7,
+      "receiptDepth": 2
+    },
+    {
+      "id": "sensor",
+      "mode": "udp",
+      "boot": 4,
+      "history": 8,
+      "receiptDepth": 3
+    },
+    {
+      "id": "actuator",
+      "mode": "line",
+      "boot": 5,
+      "history": 6,
+      "receiptDepth": 1
+    },
+    {
+      "id": "counter",
+      "mode": "binary",
+      "boot": 6,
+      "history": 7,
+      "receiptDepth": 2
+    }
+  ],
+  "events": [
+    [
+      5,
+      "old",
+      "eject",
+      {
+        "mold": "T1",
+        "stroke": 41,
+        "cavities": [
+          "a",
+          "b"
+        ],
+        "feedTicks": [
+          12,
+          32
+        ]
+      }
+    ],
+    [
+      11,
+      "new",
+      "position",
+      {
+        "part": "b8",
+        "cavity": "b",
+        "feedBand": [
+          0,
+          110
+        ]
+      }
+    ],
+    [
+      13,
+      "sensor",
+      "transition",
+      {
+        "mold": "T1",
+        "band": [
+          17,
+          20
+        ]
+      }
+    ],
+    [
+      15,
+      "actuator",
+      "cut",
+      {
+        "part": "b8",
+        "from": 5,
+        "to": 16,
+        "stage": "requested"
+      }
+    ],
+    [
+      20,
+      "counter",
+      "receipt",
+      {
+        "part": "b3",
+        "portion": [
+          0,
+          101
+        ],
+        "phase": "taken"
+      }
+    ]
+  ]
+}
