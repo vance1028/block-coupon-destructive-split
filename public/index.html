@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>再生砌块 · 取样破检与采购接收中心</title>
+<style>
+  :root {
+    color-scheme: light;
+    --surface-1: #fcfcfb;
+    --page: #f9f9f7;
+    --text-primary: #0b0b0b;
+    --text-secondary: #52514e;
+    --text-muted: #898781;
+    --grid: #e1e0d9;
+    --axis: #c3c2b7;
+    --border: rgba(11,11,11,0.10);
+    --series-1: #2a78d6;
+    --good: #0ca30c;
+    --good-text: #006300;
+    --warning: #fab219;
+    --serious: #ec835a;
+    --critical: #d03b3b;
+    --frozen-bg: #fdecec;
+    --ok-bg: #eaf7ea;
+    --warn-bg: #fff6e0;
+    --chip-bg: #eef3fb;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --surface-1: #1a1a19; --page: #0d0d0d;
+      --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #898781;
+      --grid: #2c2c2a; --axis: #383835; --border: rgba(255,255,255,0.10);
+      --series-1: #3987e5; --good: #0ca30c; --good-text: #4cc34c;
+      --frozen-bg: #3a1d1d; --ok-bg: #163016; --warn-bg: #33280f; --chip-bg: #1d2a40;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --surface-1: #1a1a19; --page: #0d0d0d;
+    --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #898781;
+    --grid: #2c2c2a; --axis: #383835; --border: rgba(255,255,255,0.10);
+    --series-1: #3987e5; --good: #0ca30c; --good-text: #4cc34c;
+    --frozen-bg: #3a1d1d; --ok-bg: #163016; --warn-bg: #33280f; --chip-bg: #1d2a40;
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+         background: var(--page); color: var(--text-primary); font-size: 14px; line-height: 1.55; }
+  header.top { display:flex; align-items:center; gap:16px; padding:14px 22px; background:var(--surface-1);
+    border-bottom:1px solid var(--border); position:sticky; top:0; z-index:20; flex-wrap:wrap; }
+  header.top h1 { font-size:17px; margin:0; font-weight:700; }
+  header.top .sub { color:var(--text-secondary); font-size:12.5px; }
+  .pill { display:inline-flex; align-items:center; gap:6px; padding:3px 10px; border-radius:999px;
+    border:1px solid var(--border); background:var(--surface-1); font-size:12.5px; color:var(--text-secondary); }
+  .dot { width:8px; height:8px; border-radius:50%; background:var(--text-muted); }
+  .dot.live { background:var(--good); box-shadow:0 0 0 3px color-mix(in srgb, var(--good) 18%, transparent); }
+  .spacer { flex:1; }
+  button { font:inherit; cursor:pointer; border-radius:8px; border:1px solid var(--border);
+    background:var(--surface-1); color:var(--text-primary); padding:7px 14px; }
+  button.primary { background:var(--series-1); border-color:var(--series-1); color:#fff; font-weight:600; }
+  button.ghost { background:transparent; }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+  main { padding:18px 22px 60px; max-width:1280px; margin:0 auto; display:grid; gap:16px; }
+  .card { background:var(--surface-1); border:1px solid var(--border); border-radius:14px; padding:16px 18px; }
+  .card h2 { font-size:15px; margin:0 0 10px; display:flex; align-items:center; gap:8px; }
+  .card h3 { font-size:13.5px; margin:14px 0 6px; color:var(--text-secondary); }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .demand-tabs { display:flex; gap:8px; flex-wrap:wrap; }
+  .demand-tab { padding:8px 14px; border-radius:10px; border:1px solid var(--border); background:var(--page); text-align:left; }
+  .demand-tab.active { border-color:var(--series-1); box-shadow:inset 0 0 0 1px var(--series-1); }
+  .demand-tab .t { font-weight:600; }
+  .demand-tab .m { font-size:12px; color:var(--text-muted); }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--grid); vertical-align:top; }
+  th { color:var(--text-muted); font-weight:600; font-size:12px; }
+  td.num, th.num { text-align:right; font-variant-numeric: tabular-nums; }
+  .badge { display:inline-block; padding:1px 8px; border-radius:999px; font-size:11.5px; font-weight:600; white-space:nowrap; }
+  .badge.long { background:var(--ok-bg); color:var(--good-text); }
+  .badge.short { background:var(--chip-bg); color:var(--series-1); }
+  .badge.scrap { background:var(--frozen-bg); color:var(--critical); }
+  .badge.covered { background:var(--ok-bg); color:var(--good-text); }
+  .badge.partial, .badge.uncovered { background:var(--warn-bg); color:#8a5a00; }
+  .badge.frozen { background:var(--frozen-bg); color:var(--critical); }
+  .badge.status { background:var(--chip-bg); color:var(--series-1); }
+  .chip { display:inline-block; padding:1px 8px; margin:2px 4px 2px 0; border-radius:6px; background:var(--chip-bg);
+    color:var(--text-secondary); font-size:12px; border:1px solid var(--border); }
+  .chip.amb { background:var(--warn-bg); color:#8a5a00; border-color:color-mix(in srgb, var(--warning) 40%, transparent); }
+  .item-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(380px, 1fr)); gap:12px; }
+  .item { border:1px solid var(--border); border-radius:12px; padding:12px 14px; background:var(--page); display:flex; flex-direction:column; gap:8px; }
+  .item.blocked { border-left:4px solid var(--critical); }
+  .item.board { border-left:4px solid var(--good); }
+  .item .head { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .item .id { font-weight:700; font-size:14.5px; }
+  .muted { color:var(--text-muted); }
+  .sec { color:var(--text-secondary); font-size:12.5px; }
+  .reasons { margin:0; padding-left:18px; color:var(--critical); font-size:12.5px; }
+  .trace-box { border-radius:10px; padding:10px 12px; margin:8px 0; border:1px solid var(--border); background:var(--page); }
+  .trace-ok { border-color:color-mix(in srgb, var(--good) 45%, var(--border)); background:var(--ok-bg); }
+  .trace-bad { border-color:color-mix(in srgb, var(--critical) 40%, var(--border)); background:var(--frozen-bg); }
+  .chart-wrap { position:relative; }
+  .chart-tip { position:absolute; pointer-events:none; display:none; background:var(--text-primary); color:var(--surface-1);
+    padding:5px 8px; border-radius:7px; font-size:11.5px; white-space:nowrap; z-index:5; font-variant-numeric:tabular-nums; }
+  .chart-wrap svg .g-grid { stroke: var(--grid); }
+  .chart-wrap svg .g-axis { stroke: var(--axis); }
+  .chart-wrap svg .g-area { fill: var(--series-1); }
+  .chart-wrap svg .g-line { stroke: var(--series-1); }
+  .chart-wrap svg .g-peak { fill: var(--series-1); stroke: var(--surface-1); }
+  .chart-wrap svg .g-tick { fill: var(--text-muted); }
+  .chart-wrap svg .g-label { fill: var(--text-primary); }
+  .chart-wrap svg .g-cross { stroke: var(--text-muted); }
+  .chart-wrap svg .g-dot { fill: var(--series-1); stroke: var(--surface-1); }
+  details.points { margin-top:4px; }
+  details.points summary { cursor:pointer; color:var(--series-1); font-size:12px; }
+  .tabbar { display:flex; gap:6px; border-bottom:1px solid var(--border); margin-bottom:12px; flex-wrap:wrap; }
+  .tabbar button { border:none; border-radius:0; background:transparent; padding:8px 14px; color:var(--text-secondary);
+    border-bottom:2px solid transparent; }
+  .tabbar button.active { color:var(--series-1); border-bottom-color:var(--series-1); font-weight:700; }
+  #toast { position:fixed; right:18px; bottom:18px; z-index:50; display:flex; flex-direction:column; gap:8px; }
+  .toast { padding:10px 16px; border-radius:10px; background:var(--surface-1); border:1px solid var(--border);
+    box-shadow:0 8px 30px rgba(0,0,0,.18); max-width:420px; font-size:13px; }
+  .toast.ok { border-left:4px solid var(--good); }
+  .toast.err { border-left:4px solid var(--critical); }
+  .empty { color:var(--text-muted); padding:18px; text-align:center; }
+  code { background:var(--chip-bg); padding:0 5px; border-radius:5px; font-size:12px; }
+  .legend-note { font-size:12px; color:var(--text-muted); }
+  .stat-row { display:flex; gap:10px; flex-wrap:wrap; }
+  .stat { border:1px solid var(--border); border-radius:10px; padding:8px 14px; background:var(--page); min-width:110px; }
+  .stat .v { font-size:20px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .stat .k { font-size:11.5px; color:var(--text-muted); }
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>再生砌块中试站 · 取样破检与采购接收</h1>
+    <div class="sub">按腔追溯 · 切取/装机/破检证据链 · 覆盖范围应答 · 离线允许范围装车</div>
+  </div>
+  <span class="pill"><span id="conn-dot" class="dot"></span><span id="conn-text">连接中心…</span></span>
+  <span class="pill">时钟 t=<b id="clock">0</b></span>
+  <span class="spacer"></span>
+  <button class="ghost" id="theme-btn">切换深色</button>
+  <button id="refresh-btn">立即刷新</button>
+</header>
+
+<main>
+  <section class="card" id="demand-card">
+    <h2>① 两份新用途需求与覆盖应答</h2>
+    <div class="row" style="margin-bottom:10px">
+      <button class="primary" id="mk-d1">建立需求一：长度接收（整件/残件）</button>
+      <button class="primary" id="mk-d2">建立需求二：跨换料腔追溯破检</button>
+      <span class="legend-note">需求二目标：模具 T1 · 型腔 b · 换料带 [17,20)</span>
+    </div>
+    <div class="demand-tabs" id="demand-tabs"><div class="empty">尚无需求，请先建立。</div></div>
+    <div id="answer-area"><div class="empty">选择或建立需求后，这里回答：哪些实物可上车、各代表什么材料、后续再领是否仍有完整长度。</div></div>
+  </section>
+
+  <section class="card">
+    <h2>② 本地台账与证据链</h2>
+    <div class="tabbar" id="ledger-tabs">
+      <button data-tab="stock" class="active">库存实物</button>
+      <button data-tab="chain">切分/试样/破检/依据</button>
+      <button data-tab="receipts">领取与实签</button>
+      <button data-tab="batches">批次与换料</button>
+      <button data-tab="raw">原始观测</button>
+    </div>
+    <div id="ledger-area"></div>
+  </section>
+
+  <section class="card">
+    <h2>规则要点</h2>
+    <div class="sec">
+      · 合格依据只按 <b>型腔 + 位置段 + 批次</b> 生效；整模当班记录不得顶替未覆盖的腔。<br>
+      · 换料带 [17,20) 不是确定接缝，B1/B2 两个可能夹带批次同时保留；侧翼取样不覆盖不确定带。<br>
+      · 只有 <b>实际切取（真实切痕）→ 装机 → 真实压碎曲线 → 结果达标覆盖</b> 才出具新合格依据；开启试验与接收来件都不等于试样已破坏。<br>
+      · 切样后残件按实际剩余连续长度分级：≥100 长件，≥70 短件，否则不可交；已压毁物料不在库；已实签件不能用晚到数据再发。<br>
+      · 中心失联时采购仅可按最近快照中“先前允许的范围”确认装车，恢复后按 opId 幂等重放并对账新曲线。
+    </div>
+  </section>
+</main>
+
+<div id="toast"></div>
+
+<script>
+const $ = (sel, root=document) => root.querySelector(sel);
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let state = null;
+let selectedDemand = null;
+let currentAnswer = null;
+let ledgerTab = 'stock';
+
+function toast(message, kind='ok') {
+  const box = $('#toast');
+  const el = document.createElement('div');
+  el.className = `toast ${kind}`;
+  el.textContent = message;
+  box.appendChild(el);
+  setTimeout(() => el.remove(), 6000);
+}
+
+async function api(path, options = {}) {
+  const res = await fetch(path, { headers: { 'content-type': 'application/json' }, ...options });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const err = new Error(json?.error?.message || `HTTP ${res.status}`);
+    err.code = json?.error?.code; err.details = json?.error?.details; err.status = res.status;
+    throw err;
+  }
+  return json;
+}
+
+function classBadge(cls) {
+  const label = { long: '长件 ≥100', short: '短件 ≥70', scrap: '碎屑 <70' }[cls] ?? cls;
+  return `<span class="badge ${cls}">${esc(label)}</span>`;
+}
+function covBadge(s) {
+  const label = { covered: '覆盖完整', partial: '部分覆盖', uncovered: '未覆盖', frozen: '已冻结' }[s] ?? s;
+  return `<span class="badge ${s}">${esc(label)}</span>`;
+}
+function statusBadge(s) { return `<span class="badge status">${esc(s)}</span>`; }
+
+// 单序列压碎曲线 SVG：2px 线、 recessive 网格、峰值直标、十字线+tooltip、点表兜底。
+function curveChart(result) {
+  if (!result || !Array.isArray(result.load) || result.load.length < 2) return '<div class="muted">无曲线数据</div>';
+  const W = 460, H = 170, M = { l: 38, r: 14, t: 16, b: 26 };
+  const iw = W - M.l - M.r, ih = H - M.t - M.b;
+  const loads = result.load.map(Number);
+  const heads = (result.head ?? []).map(Number);
+  const maxY = Math.max(...loads) * 1.12;
+  const x = (i) => M.l + (i / (loads.length - 1)) * iw;
+  const y = (v) => M.t + ih - (v / maxY) * ih;
+  const path = loads.map((v, i) => `${i === 0 ? 'M' : 'L'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+  const area = `${path} L${x(loads.length-1).toFixed(1)},${(M.t+ih).toFixed(1)} L${x(0).toFixed(1)},${(M.t+ih).toFixed(1)} Z`;
+  const peakIdx = loads.indexOf(Math.max(...loads));
+  const gridY = [0, 0.5, 1].map((f) => {
+    const gy = M.t + ih - f * ih; const val = (maxY * f).toFixed(1);
+    return `<line class="g-grid" x1="${M.l}" y1="${gy}" x2="${W-M.r}" y2="${gy}" stroke-width="1"/>
+            <text class="g-tick" x="${M.l-6}" y="${gy+3.5}" text-anchor="end" font-size="10">${val}</text>`;
+  }).join('');
+  const ptsTable = loads.map((v, i) => `<tr><td class="num">${i+1}</td><td class="num">${v}</td><td class="num">${heads[i] ?? ''}</td></tr>`).join('');
+  return `
+  <div class="chart-wrap" data-curve='${esc(JSON.stringify({ loads, heads }))}'>
+    <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="压碎载荷曲线">
+      ${gridY}
+      <line class="g-axis" x1="${M.l}" y1="${M.t+ih}" x2="${W-M.r}" y2="${M.t+ih}" stroke-width="1"/>
+      <path class="g-area" d="${area}" opacity="0.08"/>
+      <path class="g-line" d="${path}" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle class="g-peak" cx="${x(peakIdx)}" cy="${y(loads[peakIdx])}" r="3.5" stroke-width="2"/>
+      <text class="g-label" x="${x(peakIdx)}" y="${y(loads[peakIdx])-8}" text-anchor="middle" font-size="10.5" font-weight="700">峰值 ${loads[peakIdx].toFixed(2)} kN</text>
+      <text class="g-tick" x="${M.l}" y="${H-8}" font-size="10">曲线点（压头位置 ${heads[0] ?? '?'}→${heads[heads.length-1] ?? '?'} mm）</text>
+      <line class="g-cross cross" x1="0" y1="${M.t}" x2="0" y2="${M.t+ih}" stroke-width="1" stroke-dasharray="3 3" visibility="hidden"/>
+      <circle class="g-dot dot-h" r="4" stroke-width="2" visibility="hidden"/>
+      <rect class="hit" x="${M.l}" y="${M.t}" width="${iw}" height="${ih}" fill="transparent"/>
+    </svg>
+    <div class="chart-tip"></div>
+  </div>
+  <details class="points"><summary>查看曲线点表（载荷 kN / 压头 mm）</summary>
+    <table><thead><tr><th class="num">点</th><th class="num">载荷</th><th class="num">压头</th></tr></thead><tbody>${ptsTable}</tbody></table></details>`;
+}
+
+function attachChartHover(root) {
+  root.querySelectorAll('.chart-wrap').forEach((wrap) => {
+    const data = JSON.parse(wrap.dataset.curve);
+    const svg = wrap.querySelector('svg');
+    const cross = wrap.querySelector('.cross');
+    const dot = wrap.querySelector('.dot-h');
+    const tip = wrap.querySelector('.chart-tip');
+    const hit = wrap.querySelector('.hit');
+    const W = 460, M = { l: 38, r: 14, t: 16, b: 26 };
+    const iw = W - M.l - M.r, ih = 170 - M.t - M.b;
+    const maxY = Math.max(...data.loads) * 1.12;
+    const x = (i) => M.l + (i / (data.loads.length - 1)) * iw;
+    const y = (v) => M.t + ih - (v / maxY) * ih;
+    hit.addEventListener('mousemove', (ev) => {
+      const rect = svg.getBoundingClientRect();
+      const sx = (ev.clientX - rect.left) / rect.width * W;
+      const i = Math.max(0, Math.min(data.loads.length - 1, Math.round((sx - M.l) / iw * (data.loads.length - 1))));
+      cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i)); cross.setAttribute('visibility', 'visible');
+      dot.setAttribute('cx', x(i)); dot.setAttribute('cy', y(data.loads[i])); dot.setAttribute('visibility', 'visible');
+      tip.style.display = 'block';
+      tip.textContent = `#${i+1} 载荷 ${data.loads[i]} kN · 压头 ${data.heads[i] ?? '?'} mm`;
+      const wrapRect = wrap.getBoundingClientRect();
+      tip.style.left = `${Math.min(ev.clientX - wrapRect.left + 12, wrapRect.width - 190)}px`;
+      tip.style.top = `${ev.clientY - wrapRect.top - 34}px`;
+    });
+    hit.addEventListener('mouseleave', () => {
+      cross.setAttribute('visibility', 'hidden'); dot.setAttribute('visibility', 'hidden'); tip.style.display = 'none';
+    });
+  });
+}
+
+function renderDemandTabs() {
+  const tabs = $('#demand-tabs');
+  if (!state.demands.length) { tabs.innerHTML = '<div class="empty">尚无需求，请先建立。</div>'; return; }
+  tabs.innerHTML = state.demands.map((d) => `
+    <button class="demand-tab ${d.id === selectedDemand ? 'active' : ''}" data-id="${esc(d.id)}">
+      <div class="t">${esc(d.id)} · ${esc(d.policy === 'trace' ? '跨换料追溯' : '长度接收')}</div>
+      <div class="m">${esc(d.title)}</div>
+    </button>`).join('');
+  tabs.querySelectorAll('.demand-tab').forEach((b) => b.addEventListener('click', () => {
+    selectedDemand = b.dataset.id; renderDemandTabs(); loadAnswer();
+  }));
+}
+
+function materialChips(materials) {
+  return materials.map((m) => `<div style="margin:3px 0">${JSON.stringify(m.interval)} ${m.ambiguous ? '<span class="chip amb">换料不确定带·双批次夹带</span>' : ''}
+    ${m.batches.map((b) => `<span class="chip">${esc(b)}</span>`).join('')}</div>`).join('');
+}
+
+function renderAnswer(ans) {
+  currentAnswer = ans;
+  const area = $('#answer-area');
+  if (!ans) { area.innerHTML = '<div class="empty">无应答。</div>'; return; }
+  let html = '';
+  if (ans.trace) {
+    const t = ans.trace;
+    html += `<div class="trace-box ${t.satisfied ? 'trace-ok' : 'trace-bad'}">
+      <b>需求二跨换料追溯（${esc(t.target.mold)} / 腔 ${esc(t.target.cavity)} / 带 ${JSON.stringify(t.target.transition)}）：</b>
+      ${t.satisfied ? '✔ 换料两侧均有本腔直接破检结果' : '✘ 两侧证据未齐备（整模记录不得顶替）'}
+      <div class="sec" style="margin-top:6px">
+        换料前侧：${t.oldSide.length ? t.oldSide.map((x) => `<code>${esc(x.qualificationId)}</code> 样段${JSON.stringify(x.sampledInterval)} 强度${x.strength} 切痕${esc(x.cutMark)}`).join('；') : '（缺）'}<br>
+        换料后侧：${t.newSide.length ? t.newSide.map((x) => `<code>${esc(x.qualificationId)}</code> 样段${JSON.stringify(x.sampledInterval)} 强度${x.strength} 切痕${esc(x.cutMark)}`).join('；') : '（缺）'}
+        ${t.crossingSamples.length ? `<br>跨带试样：${t.crossingSamples.map((x) => esc(x.qualificationId)).join('，')}` : ''}
+      </div></div>`;
+  }
+  html += `<h3>可上车实物（${ans.boardable.length}）——同一次需求的装车清单</h3>`;
+  if (!ans.boardable.length) html += '<div class="empty">当前没有满足该需求全部条件的可领实物（可能已全部实签或证据未覆盖）。</div>';
+  html += '<div class="item-grid">';
+  for (const b of ans.boardable) {
+    const curvesHtml = b.curves.map((c) => {
+      const full = state.results.find((r) => r.id === c.resultId);
+      return `<div class="sec">压机曲线 <code>${esc(c.resultId)}</code>（试样 ${esc(c.couponId)}，强度 ${c.summary?.strength ?? '?'} / 下限 ${state.config.strengthMin}，${c.summary?.points ?? '?'} 点）</div>${curveChart(full ?? c)}`;
+    }).join('');
+    html += `<div class="item board">
+      <div class="head"><span class="id">${esc(b.unitId)}</span>${classBadge(b.lengthClass)}<span class="badge status">腔 ${esc(b.cavity)}</span>${covBadge(b.coverageState)}</div>
+      <div class="sec">来自件 <code>${esc(b.partId)}</code> · 连续区间 ${JSON.stringify(b.interval)} · 实际连续长度 <b>${b.length}</b> · ${esc(b.boardClass)}</div>
+      <div>${materialChips(b.materials)}</div>
+      <div class="sec">合格依据：${b.evidence.map((e) => `<code>${esc(e)}</code>`).join(' ')}</div>
+      <div class="sec">真实切痕：${b.cutMarks.map((m) => `<code>${esc(m)}</code>`).join(' ') || '无'}</div>
+      ${curvesHtml}
+      <div class="row" style="margin-top:6px">
+        <button class="primary" data-receive="${esc(b.unitId)}">办理领取并实签</button>
+        <span class="legend-note">opId 幂等；已实签后重复办理将被拒绝</span>
+      </div>
+    </div>`;
+  }
+  html += '</div>';
+  html += `<h3>不可上车 / 冻结项（${ans.blocked.length}）</h3>`;
+  html += `<table><thead><tr><th>实物</th><th>腔</th><th>区间</th><th class="num">连续长度</th><th>等级</th><th>覆盖</th><th>原因</th></tr></thead><tbody>`;
+  for (const b of ans.blocked) {
+    html += `<tr><td><b>${esc(b.unitId)}</b></td><td>${esc(b.cavity ?? '—')}</td><td>${JSON.stringify(b.interval)}</td>
+      <td class="num">${b.length}</td><td>${classBadge(b.lengthClass)}</td><td>${covBadge(b.coverageState)}</td>
+      <td><ul class="reasons">${b.reasons.map((r) => `<li>${esc(r)}</li>`).join('')}</ul></td></tr>`;
+  }
+  html += '</tbody></table>';
+  html += `<h3>后面再领是否仍有完整长度</h3><table><thead><tr><th>实物</th><th>区间</th><th class="num">当前连续长度</th><th>等级</th><th>完整长件</th><th>说明</th></tr></thead><tbody>`;
+  for (const p of ans.laterPickup) {
+    html += `<tr><td>${esc(p.unitId)}</td><td>${JSON.stringify(p.interval)}</td><td class="num">${p.remainingContinuousLength}</td>
+      <td>${classBadge(p.lengthClass)}</td><td>${p.hasFullLongLength ? '✔ 是' : '✘ 否'}</td><td class="sec">${esc(p.note)}</td></tr>`;
+  }
+  html += '</tbody></table>';
+  area.innerHTML = html;
+  attachChartHover(area);
+  area.querySelectorAll('[data-receive]').forEach((btn) => btn.addEventListener('click', () => receive(btn.dataset.receive, btn)));
+}
+
+async function loadAnswer() {
+  if (!selectedDemand) return;
+  try {
+    const ans = await api(`/api/procurement/answer?demandId=${encodeURIComponent(selectedDemand)}`);
+    renderAnswer(ans);
+  } catch (err) { toast(`加载应答失败：${err.message}`, 'err'); }
+}
+
+async function receive(unitId, btn) {
+  if (btn) { btn.disabled = true; btn.textContent = '办理中…'; }
+  const opId = `ui-${unitId}-${Date.now()}`;
+  try {
+    const res = await api('/api/procurement/receive', { method: 'POST', body: JSON.stringify({ opId, demandId: selectedDemand, unitId }) });
+    toast(`已领取并实签：${unitId}（签收单 ${res.signoff?.id ?? ''}）`);
+    await refresh(); await loadAnswer();
+  } catch (err) {
+    toast(`接收被拒：${err.message}${err.code ? ` [${err.code}]` : ''}`, 'err');
+  } finally { if (btn) { btn.disabled = false; btn.textContent = '办理领取并实签'; } }
+}
+
+function renderLedger() {
+  const area = $('#ledger-area');
+  if (!state) { area.innerHTML = '<div class="empty">加载中…</div>'; return; }
+  if (ledgerTab === 'stock') {
+    area.innerHTML = `<table><thead><tr><th>库存单元</th><th>来源件</th><th>腔</th><th>区间</th><th class="num">长度</th><th>等级</th><th>状态</th><th>谱系</th></tr></thead><tbody>
+      ${state.stock.map((u) => `<tr><td><b>${esc(u.id)}</b></td><td>${esc(u.partId)}</td><td>${esc(u.cavity ?? '—')}</td><td>${JSON.stringify(u.interval)}</td>
+        <td class="num">${u.length}</td><td>${classBadge({length:u.length}[u.length>=state.config.longMin?'long':u.length>=state.config.shortMin?'short':'scrap'])}</td>
+        <td>${statusBadge(u.status)}</td><td class="sec">${esc(u.lineage ?? '')}</td></tr>`).join('')}
+      </tbody></table>`;
+  } else if (ledgerTab === 'chain') {
+    area.innerHTML = `
+      <h3>切分记录（真实切痕）</h3>
+      <table><thead><tr><th>键</th><th>件</th><th>区间</th><th>阶段</th><th>切痕标识</th><th>设备</th><th>t</th></tr></thead><tbody>
+      ${state.cuts.map((c) => `<tr><td><code>${esc(c.key)}</code></td><td>${esc(c.partId)}</td><td>${JSON.stringify(c.interval)}</td>
+        <td>${statusBadge(c.stage)}</td><td>${esc(c.mark ?? '—')}</td><td>${esc(c.device ?? '—')}</td><td class="num">${c.at}</td></tr>`).join('')}
+      </tbody></table>
+      <h3>试样与试验</h3>
+      <table><thead><tr><th>试样</th><th>来源件/腔</th><th>样段/长度</th><th>状态</th><th>切痕</th><th>试验</th><th>结果</th></tr></thead><tbody>
+      ${state.coupons.map((c) => `<tr><td><b>${esc(c.id)}</b></td><td>${esc(c.partId)} / ${esc(c.cavity)}</td><td>${JSON.stringify(c.interval)} / ${c.length}</td>
+        <td>${statusBadge(c.status)}</td><td><code>${esc(c.mark ?? '')}</code></td><td>${esc(c.experimentId ?? '—')}</td><td>${esc(c.resultId ?? '—')}</td></tr>`).join('')}
+      </tbody></table>
+      <h3>压机曲线结果</h3>
+      ${state.results.map((r) => `<div class="item" style="margin-bottom:10px"><div class="head"><b>${esc(r.id)}</b> ${covBadge(r.passed ? 'covered' : 'frozen')}
+        <span class="sec">试样 ${esc(r.couponId)} · 强度 ${r.strength} / 下限 ${r.strengthMin} · 峰值 ${r.peakLoad} kN · ${r.load?.length ?? 0} 点 · t=${r.at}</span></div>
+        ${curveChart(r)}</div>`).join('')}
+      <h3>合格依据（按腔/段/批次）</h3>
+      <table><thead><tr><th>依据</th><th>类型/来源</th><th>腔/模</th><th>取样段</th><th>代表范围</th><th>批次</th><th>强度</th><th>切痕</th></tr></thead><tbody>
+      ${state.qualifications.map((q) => `<tr><td><code>${esc(q.id)}</code></td><td>${esc(q.kind)} / ${esc(q.source)}</td>
+        <td>${esc(q.cavity)} / ${esc(q.mold ?? '—')}</td><td>${JSON.stringify(q.sampledInterval)}</td><td>${JSON.stringify(q.scope)}${q.coversAmbiguity ? ' <span class="chip amb">跨带</span>' : ''}</td>
+        <td>${(q.batches ?? []).map((b) => `<span class="chip">${esc(state.batches.find((x) => x.id === b)?.label ?? b)}</span>`).join('')}</td>
+        <td class="num">${q.strength ?? '—'}${q.passed ? '' : '（不合格）'}</td><td>${esc(q.cutMark ?? '—')}</td></tr>`).join('')}
+      </tbody></table>`;
+    attachChartHover(area);
+  } else if (ledgerTab === 'receipts') {
+    area.innerHTML = `<h3>领取/装车记录</h3>
+      <table><thead><tr><th>领取单</th><th>需求</th><th>实物</th><th>区间</th><th>来源</th><th>离线</th><th>状态</th><th>t</th></tr></thead><tbody>
+      ${state.pickups.map((p) => `<tr><td><code>${esc(p.id)}</code></td><td>${esc(p.demandId ?? '—')}</td><td>${esc(p.unitId)}</td><td>${JSON.stringify(p.interval)}</td>
+        <td>${esc(p.via)}</td><td>${p.offline ? '是' : '否'}</td><td>${statusBadge(p.status)}</td><td class="num">${p.at}</td></tr>`).join('')}
+      </tbody></table>
+      <h3>实签凭证</h3>
+      <table><thead><tr><th>签收单</th><th>领取单</th><th>实物</th><th>opId</th><th>t</th></tr></thead><tbody>
+      ${state.signoffs.map((s) => `<tr><td><code>${esc(s.id)}</code></td><td>${esc(s.pickupId)}</td><td><b>${esc(s.unitId)}</b></td><td><code>${esc(s.opId)}</code></td><td class="num">${s.at}</td></tr>`).join('')}
+      </tbody></table>`;
+  } else if (ledgerTab === 'batches') {
+    area.innerHTML = `<h3>实物批次</h3>
+      <table><thead><tr><th>批次</th><th>名称</th><th>来源</th><th>登记 t</th></tr></thead><tbody>
+      ${state.batches.map((b) => `<tr><td><code>${esc(b.id)}</code></td><td>${esc(b.label)}</td><td>${esc(b.origin)}</td><td class="num">${b.bornAt}</td></tr>`).join('')}
+      </tbody></table>
+      <h3>换料不确定带（至少保留两个可能夹带批次）</h3>
+      ${state.zones.map((z) => `<div class="trace-box trace-bad"><b>${esc(z.mold)}</b> 带 ${JSON.stringify(z.interval)}（${esc(z.units)}）：
+        ${z.batches.map((b) => `<span class="chip amb">${esc(state.batches.find((x) => x.id === b)?.label ?? b)}</span>`).join('')}
+        <div class="sec">${z.definiteSeam === false ? '配方约定：换料范围不是确定接缝，带内材料可能夹带任一批次。' : ''} 来源 ${esc(z.source)} · t=${z.at}</div></div>`).join('')}
+      <h3>模台顶出周期</h3>
+      <table><thead><tr><th>模具/冲次</th><th>型腔候选</th><th>进料脉冲</th><th>设备</th><th>t</th></tr></thead><tbody>
+      ${state.cycles.map((c) => `<tr><td>${esc(c.mold)} #${c.stroke}</td><td>${c.cavities.map(esc).join(', ')}</td><td>${c.feedTicks.map(esc).join(', ')}</td><td>${esc(c.device)}</td><td class="num">${c.at}</td></tr>`).join('')}
+      </tbody></table>`;
+  } else {
+    const evs = state.recentEvents ?? [];
+    area.innerHTML = `<p class="legend-note">最近 ${evs.length} 条领域事件（完整观测计数 ${state.observationCount}，事件计数 ${state.eventCount}，缺口 ${state.gaps.length}）。</p>
+      <table><thead><tr><th>#</th><th>t</th><th>类型</th><th>内容</th></tr></thead><tbody>
+      ${evs.slice().reverse().map((e) => `<tr><td class="num">${e.seq}</td><td class="num">${e.at}</td><td><code>${esc(e.type)}</code></td>
+        <td class="sec">${esc(JSON.stringify(Object.fromEntries(Object.entries(e).filter(([k]) => !['seq','at','type'].includes(k)))).slice(0, 300))}</td></tr>`).join('')}
+      </tbody></table>`;
+  }
+}
+
+async function refresh() {
+  try {
+    state = await api('/api/state');
+    $('#clock').textContent = state.clock;
+    $('#conn-dot').classList.add('live');
+    $('#conn-text').textContent = '中心在线';
+    renderDemandTabs();
+    renderLedger();
+    if (selectedDemand) await loadAnswer();
+    else if (state.demands.length && !selectedDemand) {
+      // 不自动抢选；保持提示。
+    }
+  } catch (err) {
+    $('#conn-dot').classList.remove('live');
+    $('#conn-text').textContent = '中心不可达（采购终端可按缓存范围离线办理）';
+  }
+}
+
+$('#mk-d1').addEventListener('click', async () => {
+  try {
+    const d = await api('/api/procurement/demands', { method: 'POST', body: JSON.stringify({
+      id: 'D1', title: '用途一：按最低连续长度接收整件或残件', policy: 'length', minClass: 'short' }) });
+    selectedDemand = d.id; toast(`已建立需求 ${d.id}`); await refresh(); loadAnswer();
+  } catch (e) { toast(e.message, 'err'); }
+});
+$('#mk-d2').addEventListener('click', async () => {
+  try {
+    const d = await api('/api/procurement/demands', { method: 'POST', body: JSON.stringify({
+      id: 'D2', title: '用途二：跨换料腔分别留存可追破检结果', policy: 'trace', minClass: 'short',
+      target: { mold: 'T1', cavity: 'b', transition: [17, 20] } }) });
+    selectedDemand = d.id; toast(`已建立需求 ${d.id}`); await refresh(); loadAnswer();
+  } catch (e) { toast(e.message, 'err'); }
+});
+$('#ledger-tabs').addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-tab]'); if (!btn) return;
+  ledgerTab = btn.dataset.tab;
+  document.querySelectorAll('#ledger-tabs button').forEach((b) => b.classList.toggle('active', b === btn));
+  renderLedger();
+});
+$('#refresh-btn').addEventListener('click', refresh);
+$('#theme-btn').addEventListener('click', () => {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const next = cur === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  $('#theme-btn').textContent = next === 'dark' ? '切换浅色' : '切换深色';
+});
+setInterval(refresh, 2500);
+refresh();
+</script>
+</body>
+</html>

@@ -1,0 +1,2509 @@
+{
+  "ok": true,
+  "path": "witness",
+  "generatedAt": "2026-12-08T04:37:40.078Z",
+  "addresses": {
+    "controller": 35339,
+    "devices": {
+      "old": {
+        "mode": "line",
+        "port": 39473
+      },
+      "new": {
+        "mode": "binary",
+        "port": 43597
+      },
+      "sensor": {
+        "mode": "udp",
+        "port": 35938
+      },
+      "actuator": {
+        "mode": "line",
+        "port": 34999
+      },
+      "counter": {
+        "mode": "binary",
+        "port": 36133
+      },
+      "press": {
+        "mode": "line",
+        "port": 38757
+      }
+    }
+  },
+  "logs": [
+    {
+      "at": 0,
+      "phase": "setup",
+      "action": "启动本机合成台架与本地中心",
+      "detail": {
+        "devicePorts": {
+          "old": {
+            "mode": "line",
+            "port": 39473
+          },
+          "new": {
+            "mode": "binary",
+            "port": 43597
+          },
+          "sensor": {
+            "mode": "udp",
+            "port": 35938
+          },
+          "actuator": {
+            "mode": "line",
+            "port": 34999
+          },
+          "counter": {
+            "mode": "binary",
+            "port": 36133
+          },
+          "press": {
+            "mode": "line",
+            "port": 38757
+          }
+        },
+        "center": "http://127.0.0.1:34481",
+        "path": "witness"
+      }
+    },
+    {
+      "at": 5,
+      "phase": "field",
+      "action": "旧模台上报顶出",
+      "detail": {
+        "stroke": 41,
+        "cavities": [
+          "a",
+          "b"
+        ],
+        "feedTicks": [
+          12,
+          32
+        ]
+      }
+    },
+    {
+      "at": 11,
+      "phase": "field",
+      "action": "新测头补报 b8 脱离位置与条带",
+      "detail": {
+        "cavity": "b",
+        "feedBand": [
+          0,
+          110
+        ]
+      }
+    },
+    {
+      "at": 13,
+      "phase": "batch",
+      "action": "换料登记：不确定带 [17,20) 同时保留 B1/B2",
+      "detail": {
+        "zone": [
+          17,
+          20
+        ],
+        "batches": [
+          "B1",
+          "B2"
+        ]
+      }
+    },
+    {
+      "at": 15,
+      "phase": "cut",
+      "action": "收到 b8 [5,16) 切分请求（stage=requested），物理切痕尚未发生"
+    },
+    {
+      "at": 15,
+      "phase": "strategy",
+      "action": "选择独立见证件路线：暂缓 b8 切分，b8 保持 110 完整长度"
+    },
+    {
+      "at": 20,
+      "phase": "receipt",
+      "action": "计数终端上报 b3 段 [0,101) phase=taken",
+      "detail": {
+        "pickup": "pickup:b3:0-101",
+        "status": "loaded"
+      }
+    },
+    {
+      "at": 27,
+      "phase": "witness",
+      "action": "独立见证件 w2 完成一次破检，覆盖腔 a 已确定材料带 [0,17)",
+      "detail": {
+        "strength": 9.8,
+        "scope": [
+          0,
+          17
+        ],
+        "curvePoints": 16
+      }
+    },
+    {
+      "at": 27,
+      "phase": "demand",
+      "action": "两份需求已建立并生成首次覆盖应答",
+      "detail": {
+        "d1Boardable": [
+          "b4"
+        ],
+        "d2TraceSatisfied": false,
+        "d2Boardable": []
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "台架六端点（含独立压机）全部以真实格式连通",
+      "ok": true,
+      "detail": "links=6/6"
+    },
+    {
+      "name": "留存见证件 w2 已实际切取但未破检",
+      "ok": true,
+      "detail": "w2.status=cut length=12"
+    },
+    {
+      "name": "取走 w2 后 b7 残件按实际连续长度重算为 98（短件）",
+      "ok": true,
+      "detail": "[\"b7:0,110\",\"rem:b7:12-110:12,110\"]"
+    },
+    {
+      "name": "旧模台顶出/冲次/进料脉冲/型腔候选入账",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b8 按新测头登记为型腔 b、条带 [0,110]",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "换料带保留两个可能夹带批次",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "既有取样凭据按腔限定装载（a:[0,17] / b:[20,110]）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "切分请求只是请求：b8 整件仍在库、未生成试样",
+      "ok": true,
+      "detail": "stage=requested b8=available"
+    },
+    {
+      "name": "b3 收货来件形成实际领取记录并占用实物",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "见证件一份破检覆盖已确定材料（腔 a / B1 / [0,17)）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "见证路线下早期合格件 b4 可独立办理领取并实签",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "见证路线下未切的 b8 长件因腔 b 换料侧缺证而继续冻结（物理长度仍 110）",
+      "ok": true,
+      "detail": "[\"覆盖状态 partial：段[0,17) uncovered；段[17,20) uncovered\"]"
+    },
+    {
+      "name": "策略对照：见证路线保住 b8 完整 110；两段切样后最大可交残段仅 78 短件",
+      "ok": true,
+      "detail": "{\"transition\":[17,20],\"witness\":{\"description\":\"独立见证件 w2（腔 a，长 12）做一份破检，覆盖已确定材料；不切 b8。\",\"destroyedMaterial\":[{\"id\":\"w2\",\"length\":12}],\"b8RemainsWhole\":true,\"b8WholeLength\":110,\"b8PhysicalClass\":\"long\",\"effect\":\"本轮长件 b8 物理完整、保持待交；但腔 b 横跨换料带的旧侧与不确定带仍无本腔直接证据，疑腔继续冻结。\"},\"aliquots\":{\"description\":\"从长件 b8 切下换料边界两侧两段 [5,16)/[21,32)，各装机破检。\",\"cutSegments\":[{\"interval\":[5,16],\"length\":11},{\"interval\":[21,32],\"length\":11}],\"destroyedCouponLength\":22,\"remnants\":[{\"interval\":[0,5],\"length\":5,\"class\":\"scrap\"},{\"interval\":[16,21],\"length\":5,\"class\":\"scrap\"},{\"interval\":[32,110],\"length\":78,\"class\":\"short\"}],\"maxRemnantLength\":78,\"maxClass\":\"short\",\"effect\":\"不可补回地损失 22 单位材料并压毁两个试样；换料两侧获得本腔直接可追结果，需求二可闭合；剩余最长连续段 78，只能供短件。\"}}"
+    },
+    {
+      "name": "全程设备来件入库无解析/规则异常",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "见证路线未向执行机构下发 b8 切分指令（长件保持完整）",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "ingestErrors": [],
+  "answers": {
+    "witness": {
+      "demand": {
+        "id": "D1",
+        "title": "用途一：按最低连续长度接收整件或残件",
+        "policy": "length",
+        "minClass": "short",
+        "target": null,
+        "createdAt": 27,
+        "note": "接受长件（≥100）或合格残件短件（≥70），且材料覆盖完整"
+      },
+      "clock": 27,
+      "generatedAt": "2026-12-08T04:37:40.075Z",
+      "trace": null,
+      "boardable": [
+        {
+          "unitId": "b4",
+          "partId": "b4",
+          "cavity": "a",
+          "interval": [
+            0,
+            105
+          ],
+          "length": 105,
+          "lengthClass": "long",
+          "boardClass": "整件长件",
+          "materials": [
+            {
+              "interval": [
+                0,
+                105
+              ],
+              "ambiguous": false,
+              "batchIds": [
+                "B-EARLY"
+              ],
+              "batches": [
+                "早期独立批次 B-EARLY（T0）"
+              ]
+            }
+          ],
+          "coverageState": "covered",
+          "evidence": [
+            "q-b4"
+          ],
+          "cutMarks": [
+            "CM-b4-PRIOR-40-51"
+          ],
+          "curves": [
+            {
+              "resultId": "press:c-b4-prior",
+              "couponId": "c-b4-prior",
+              "summary": {
+                "points": 16,
+                "peakLoad": 10.827,
+                "strength": 9.1
+              }
+            }
+          ],
+          "canBoard": true
+        }
+      ],
+      "blocked": [
+        {
+          "unitId": "b3",
+          "partId": "b3",
+          "cavity": "b",
+          "interval": [
+            0,
+            101
+          ],
+          "length": 101,
+          "lengthClass": "long",
+          "coverageState": "covered",
+          "reasons": [
+            "实物状态为 loaded，不在可领库存"
+          ]
+        },
+        {
+          "unitId": "rem:b7:12-110",
+          "partId": "b7",
+          "cavity": "a",
+          "interval": [
+            12,
+            110
+          ],
+          "length": 98,
+          "lengthClass": "short",
+          "coverageState": "partial",
+          "reasons": [
+            "覆盖状态 partial：段[17,20) uncovered；段[20,110) uncovered"
+          ]
+        },
+        {
+          "unitId": "b8",
+          "partId": "b8",
+          "cavity": "b",
+          "interval": [
+            0,
+            110
+          ],
+          "length": 110,
+          "lengthClass": "long",
+          "coverageState": "partial",
+          "reasons": [
+            "覆盖状态 partial：段[0,17) uncovered；段[17,20) uncovered"
+          ]
+        }
+      ],
+      "laterPickup": [
+        {
+          "unitId": "b4",
+          "partId": "b4",
+          "cavity": "a",
+          "interval": [
+            0,
+            105
+          ],
+          "remainingContinuousLength": 105,
+          "lengthClass": "long",
+          "hasFullLongLength": true,
+          "coverageState": "covered",
+          "note": "当前仍具完整长件长度；若再切样，按切后实际连续长度重估"
+        },
+        {
+          "unitId": "rem:b7:12-110",
+          "partId": "b7",
+          "cavity": "a",
+          "interval": [
+            12,
+            110
+          ],
+          "remainingContinuousLength": 98,
+          "lengthClass": "short",
+          "hasFullLongLength": false,
+          "coverageState": "partial",
+          "note": "当前连续长度仅够短件（阈值 long=100/short=70）"
+        },
+        {
+          "unitId": "b8",
+          "partId": "b8",
+          "cavity": "b",
+          "interval": [
+            0,
+            110
+          ],
+          "remainingContinuousLength": 110,
+          "lengthClass": "long",
+          "hasFullLongLength": true,
+          "coverageState": "partial",
+          "note": "当前仍具完整长件长度；若再切样，按切后实际连续长度重估"
+        }
+      ]
+    },
+    "trace": {
+      "demand": {
+        "id": "D2",
+        "title": "用途二：跨换料腔分别留存可追破检结果",
+        "policy": "trace",
+        "minClass": "short",
+        "target": {
+          "mold": "T1",
+          "cavity": "b",
+          "transition": [
+            17,
+            20
+          ]
+        },
+        "createdAt": 27,
+        "note": "b8 所在腔 b 横跨 [17,20) 换料带，两侧必须各有本腔直接破检"
+      },
+      "clock": 27,
+      "generatedAt": "2026-12-08T04:37:40.076Z",
+      "trace": {
+        "required": true,
+        "satisfied": false,
+        "target": {
+          "mold": "T1",
+          "cavity": "b",
+          "transition": [
+            17,
+            20
+          ]
+        },
+        "oldSide": [],
+        "newSide": [],
+        "crossingSamples": [],
+        "note": "跨换料腔至少一侧尚缺本腔自己的直接破检结果（整模记录不得顶替）"
+      },
+      "boardable": [],
+      "blocked": [
+        {
+          "unitId": "b4",
+          "partId": "b4",
+          "cavity": "a",
+          "interval": [
+            0,
+            105
+          ],
+          "length": 105,
+          "lengthClass": "long",
+          "coverageState": "covered",
+          "reasons": [
+            "需求二要求的跨换料两侧分别破检证据尚未齐备"
+          ]
+        },
+        {
+          "unitId": "b3",
+          "partId": "b3",
+          "cavity": "b",
+          "interval": [
+            0,
+            101
+          ],
+          "length": 101,
+          "lengthClass": "long",
+          "coverageState": "covered",
+          "reasons": [
+            "实物状态为 loaded，不在可领库存",
+            "需求二要求的跨换料两侧分别破检证据尚未齐备"
+          ]
+        },
+        {
+          "unitId": "rem:b7:12-110",
+          "partId": "b7",
+          "cavity": "a",
+          "interval": [
+            12,
+            110
+          ],
+          "length": 98,
+          "lengthClass": "short",
+          "coverageState": "partial",
+          "reasons": [
+            "覆盖状态 partial：段[17,20) uncovered；段[20,110) uncovered",
+            "需求二要求的跨换料两侧分别破检证据尚未齐备"
+          ]
+        },
+        {
+          "unitId": "b8",
+          "partId": "b8",
+          "cavity": "b",
+          "interval": [
+            0,
+            110
+          ],
+          "length": 110,
+          "lengthClass": "long",
+          "coverageState": "partial",
+          "reasons": [
+            "覆盖状态 partial：段[0,17) uncovered；段[17,20) uncovered",
+            "需求二要求的跨换料两侧分别破检证据尚未齐备"
+          ]
+        }
+      ],
+      "laterPickup": [
+        {
+          "unitId": "b4",
+          "partId": "b4",
+          "cavity": "a",
+          "interval": [
+            0,
+            105
+          ],
+          "remainingContinuousLength": 105,
+          "lengthClass": "long",
+          "hasFullLongLength": true,
+          "coverageState": "covered",
+          "note": "当前仍具完整长件长度；若再切样，按切后实际连续长度重估"
+        },
+        {
+          "unitId": "rem:b7:12-110",
+          "partId": "b7",
+          "cavity": "a",
+          "interval": [
+            12,
+            110
+          ],
+          "remainingContinuousLength": 98,
+          "lengthClass": "short",
+          "hasFullLongLength": false,
+          "coverageState": "partial",
+          "note": "当前连续长度仅够短件（阈值 long=100/short=70）"
+        },
+        {
+          "unitId": "b8",
+          "partId": "b8",
+          "cavity": "b",
+          "interval": [
+            0,
+            110
+          ],
+          "remainingContinuousLength": 110,
+          "lengthClass": "long",
+          "hasFullLongLength": true,
+          "coverageState": "partial",
+          "note": "当前仍具完整长件长度；若再切样，按切后实际连续长度重估"
+        }
+      ]
+    },
+    "finalD1": {
+      "demand": {
+        "id": "D1",
+        "title": "用途一：按最低连续长度接收整件或残件",
+        "policy": "length",
+        "minClass": "short",
+        "target": null,
+        "createdAt": 27,
+        "note": "接受长件（≥100）或合格残件短件（≥70），且材料覆盖完整"
+      },
+      "clock": 27,
+      "generatedAt": "2026-12-08T04:37:40.078Z",
+      "trace": null,
+      "boardable": [],
+      "blocked": [
+        {
+          "unitId": "b4",
+          "partId": "b4",
+          "cavity": "a",
+          "interval": [
+            0,
+            105
+          ],
+          "length": 105,
+          "lengthClass": "long",
+          "coverageState": "covered",
+          "reasons": [
+            "实物状态为 signed，不在可领库存"
+          ]
+        },
+        {
+          "unitId": "b3",
+          "partId": "b3",
+          "cavity": "b",
+          "interval": [
+            0,
+            101
+          ],
+          "length": 101,
+          "lengthClass": "long",
+          "coverageState": "covered",
+          "reasons": [
+            "实物状态为 loaded，不在可领库存"
+          ]
+        },
+        {
+          "unitId": "rem:b7:12-110",
+          "partId": "b7",
+          "cavity": "a",
+          "interval": [
+            12,
+            110
+          ],
+          "length": 98,
+          "lengthClass": "short",
+          "coverageState": "partial",
+          "reasons": [
+            "覆盖状态 partial：段[17,20) uncovered；段[20,110) uncovered"
+          ]
+        },
+        {
+          "unitId": "b8",
+          "partId": "b8",
+          "cavity": "b",
+          "interval": [
+            0,
+            110
+          ],
+          "length": 110,
+          "lengthClass": "long",
+          "coverageState": "partial",
+          "reasons": [
+            "覆盖状态 partial：段[0,17) uncovered；段[17,20) uncovered"
+          ]
+        }
+      ],
+      "laterPickup": [
+        {
+          "unitId": "rem:b7:12-110",
+          "partId": "b7",
+          "cavity": "a",
+          "interval": [
+            12,
+            110
+          ],
+          "remainingContinuousLength": 98,
+          "lengthClass": "short",
+          "hasFullLongLength": false,
+          "coverageState": "partial",
+          "note": "当前连续长度仅够短件（阈值 long=100/short=70）"
+        },
+        {
+          "unitId": "b8",
+          "partId": "b8",
+          "cavity": "b",
+          "interval": [
+            0,
+            110
+          ],
+          "remainingContinuousLength": 110,
+          "lengthClass": "long",
+          "hasFullLongLength": true,
+          "coverageState": "partial",
+          "note": "当前仍具完整长件长度；若再切样，按切后实际连续长度重估"
+        }
+      ]
+    }
+  },
+  "offline": {
+    "accepted": [],
+    "rejected": [],
+    "replay": [],
+    "healthDownDuringOutage": null
+  },
+  "diff": null,
+  "strategyComparison": {
+    "transition": [
+      17,
+      20
+    ],
+    "witness": {
+      "description": "独立见证件 w2（腔 a，长 12）做一份破检，覆盖已确定材料；不切 b8。",
+      "destroyedMaterial": [
+        {
+          "id": "w2",
+          "length": 12
+        }
+      ],
+      "b8RemainsWhole": true,
+      "b8WholeLength": 110,
+      "b8PhysicalClass": "long",
+      "effect": "本轮长件 b8 物理完整、保持待交；但腔 b 横跨换料带的旧侧与不确定带仍无本腔直接证据，疑腔继续冻结。"
+    },
+    "aliquots": {
+      "description": "从长件 b8 切下换料边界两侧两段 [5,16)/[21,32)，各装机破检。",
+      "cutSegments": [
+        {
+          "interval": [
+            5,
+            16
+          ],
+          "length": 11
+        },
+        {
+          "interval": [
+            21,
+            32
+          ],
+          "length": 11
+        }
+      ],
+      "destroyedCouponLength": 22,
+      "remnants": [
+        {
+          "interval": [
+            0,
+            5
+          ],
+          "length": 5,
+          "class": "scrap"
+        },
+        {
+          "interval": [
+            16,
+            21
+          ],
+          "length": 5,
+          "class": "scrap"
+        },
+        {
+          "interval": [
+            32,
+            110
+          ],
+          "length": 78,
+          "class": "short"
+        }
+      ],
+      "maxRemnantLength": 78,
+      "maxClass": "short",
+      "effect": "不可补回地损失 22 单位材料并压毁两个试样；换料两侧获得本腔直接可追结果，需求二可闭合；剩余最长连续段 78，只能供短件。"
+    }
+  },
+  "finalState": {
+    "clock": 27,
+    "config": {
+      "shortMin": 70,
+      "longMin": 100,
+      "sampleMin": 10,
+      "strengthMin": 8,
+      "transition": [
+        17,
+        20
+      ],
+      "part": "b8",
+      "shape": [
+        0,
+        110
+      ],
+      "retainedWitness": {
+        "id": "w2",
+        "part": "b7",
+        "length": 12,
+        "cavity": "a"
+      },
+      "press": {
+        "sampleMin": 10,
+        "strengthMin": 8
+      },
+      "aliquots": [
+        [
+          5,
+          16
+        ],
+        [
+          21,
+          32
+        ]
+      ],
+      "experimentAt": 30,
+      "independent": [
+        "b4"
+      ],
+      "transitionUnits": "position",
+      "sameCavityQualifiedRanges": {
+        "a": [
+          0,
+          17
+        ],
+        "b": [
+          20,
+          110
+        ]
+      }
+    },
+    "batches": [
+      {
+        "id": "B-EARLY",
+        "label": "早期独立批次 B-EARLY（T0）",
+        "bornAt": 0,
+        "origin": "prior-record",
+        "note": ""
+      },
+      {
+        "id": "B-PRIOR",
+        "label": "早班批次 B-PRIOR",
+        "bornAt": 0,
+        "origin": "prior-record",
+        "note": ""
+      },
+      {
+        "id": "T1-OLD",
+        "label": "换料前批次",
+        "bornAt": 13,
+        "origin": "device:sensor:transition",
+        "note": ""
+      },
+      {
+        "id": "T1-NEW",
+        "label": "换料后批次",
+        "bornAt": 13,
+        "origin": "device:sensor:transition",
+        "note": ""
+      },
+      {
+        "id": "B1",
+        "label": "换料前再生料 B1（进料脉冲 12 段）",
+        "bornAt": 13,
+        "origin": "station-after-sensor-transition",
+        "note": ""
+      },
+      {
+        "id": "B2",
+        "label": "换料后再生料 B2（进料脉冲 32 段）",
+        "bornAt": 13,
+        "origin": "station-after-sensor-transition",
+        "note": ""
+      }
+    ],
+    "zones": [
+      {
+        "id": "Z-0001",
+        "key": "T1:17-20",
+        "mold": "T1",
+        "interval": [
+          17,
+          20
+        ],
+        "units": "position",
+        "batches": [
+          "B1",
+          "B2"
+        ],
+        "ambiguous": true,
+        "definiteSeam": false,
+        "at": 13,
+        "source": "device:sensor:transition"
+      }
+    ],
+    "cycles": [
+      {
+        "key": "T1:41",
+        "mold": "T1",
+        "stroke": 41,
+        "cavities": [
+          "a",
+          "b"
+        ],
+        "feedTicks": [
+          12,
+          32
+        ],
+        "at": 5,
+        "device": "old",
+        "boot": 2,
+        "seq": 1
+      }
+    ],
+    "parts": [
+      {
+        "id": "b4",
+        "mold": "T0",
+        "cavity": "a",
+        "band": [
+          0,
+          105
+        ],
+        "shape": [
+          0,
+          105
+        ],
+        "batchId": "B-EARLY",
+        "source": "prior-independent",
+        "lineage": null,
+        "registeredAt": 0
+      },
+      {
+        "id": "b3",
+        "mold": "T0",
+        "cavity": "b",
+        "band": [
+          0,
+          101
+        ],
+        "shape": [
+          0,
+          101
+        ],
+        "batchId": "B-PRIOR",
+        "source": "prior-shift",
+        "lineage": null,
+        "registeredAt": 0
+      },
+      {
+        "id": "b7",
+        "mold": "T1",
+        "cavity": "a",
+        "band": [
+          0,
+          110
+        ],
+        "shape": [
+          0,
+          110
+        ],
+        "batchId": null,
+        "source": "retained-witness-catalog",
+        "lineage": {
+          "witness": "w2"
+        },
+        "registeredAt": 0
+      },
+      {
+        "id": "b8",
+        "mold": "T1",
+        "cavity": "b",
+        "band": [
+          0,
+          110
+        ],
+        "shape": [
+          0,
+          110
+        ],
+        "batchId": null,
+        "source": "device:new:position",
+        "lineage": null,
+        "registeredAt": 11
+      }
+    ],
+    "stock": [
+      {
+        "id": "b4",
+        "partId": "b4",
+        "cavity": "a",
+        "interval": [
+          0,
+          105
+        ],
+        "length": 105,
+        "status": "signed",
+        "createdAt": 0,
+        "lineage": "whole"
+      },
+      {
+        "id": "b3",
+        "partId": "b3",
+        "cavity": "b",
+        "interval": [
+          0,
+          101
+        ],
+        "length": 101,
+        "status": "loaded",
+        "createdAt": 0,
+        "lineage": "whole"
+      },
+      {
+        "id": "b7",
+        "partId": "b7",
+        "cavity": "a",
+        "interval": [
+          0,
+          110
+        ],
+        "length": 110,
+        "status": "superseded",
+        "createdAt": 0,
+        "lineage": "whole"
+      },
+      {
+        "id": "rem:b7:12-110",
+        "partId": "b7",
+        "cavity": "a",
+        "interval": [
+          12,
+          110
+        ],
+        "length": 98,
+        "status": "available",
+        "createdAt": 0,
+        "lineage": "remnant",
+        "cutIntervals": [
+          [
+            0,
+            12
+          ]
+        ]
+      },
+      {
+        "id": "b8",
+        "partId": "b8",
+        "cavity": "b",
+        "interval": [
+          0,
+          110
+        ],
+        "length": 110,
+        "status": "available",
+        "createdAt": 11,
+        "lineage": "whole"
+      }
+    ],
+    "cuts": [
+      {
+        "id": "cut:b7:0-12",
+        "key": "b7:0-12",
+        "partId": "b7",
+        "from": 0,
+        "to": 12,
+        "interval": [
+          0,
+          12
+        ],
+        "length": 12,
+        "stage": "cut",
+        "mark": "CM-b7-WITNESS-w2",
+        "at": 0,
+        "device": "retained",
+        "kerf": null,
+        "couponId": "w2"
+      },
+      {
+        "id": "cut:b8:5-16",
+        "key": "b8:5-16",
+        "partId": "b8",
+        "from": 5,
+        "to": 16,
+        "interval": [
+          5,
+          16
+        ],
+        "length": 11,
+        "stage": "requested",
+        "mark": null,
+        "at": 15,
+        "device": "actuator",
+        "couponId": null
+      }
+    ],
+    "coupons": [
+      {
+        "id": "w2",
+        "partId": "b7",
+        "cavity": "a",
+        "mold": "T1",
+        "interval": [
+          0,
+          12
+        ],
+        "length": 12,
+        "cutId": "b7:0-12",
+        "mark": "CM-b7-WITNESS-w2",
+        "status": "crushed",
+        "mountedAt": 25,
+        "experimentId": "EXP-W",
+        "resultId": "press:w2",
+        "createdAt": 0,
+        "mountFixture": "press-2"
+      }
+    ],
+    "experiments": [
+      {
+        "id": "EXP-W",
+        "couponId": "w2",
+        "at": 26,
+        "status": "completed",
+        "destroyed": true,
+        "note": "",
+        "completedAt": 27
+      }
+    ],
+    "results": [
+      {
+        "id": "press:c-b4-prior",
+        "couponId": "c-b4-prior",
+        "stage": "crushed",
+        "at": 0,
+        "load": [
+          0,
+          1.529,
+          2.757,
+          3.97,
+          4.969,
+          6.007,
+          7.155,
+          7.996,
+          8.957,
+          10.099,
+          10.827,
+          9.763,
+          8.369,
+          6.643,
+          5.084,
+          3.595
+        ],
+        "head": [
+          0,
+          0.8,
+          1.6,
+          2.4,
+          3.2,
+          4,
+          4.8,
+          5.6,
+          6.4,
+          7.2,
+          8,
+          8.8,
+          9.6,
+          10.4,
+          11.2,
+          12
+        ],
+        "peakLoad": 10.827,
+        "strength": 9.1,
+        "strengthMin": 8,
+        "sampleLength": 11,
+        "sampleMin": 10,
+        "terminal": true,
+        "passed": true,
+        "curveSummary": {
+          "points": 16,
+          "peakLoad": 10.827,
+          "strength": 9.1
+        },
+        "device": "prior-record"
+      },
+      {
+        "id": "press:c-b3-prior",
+        "couponId": "c-b3-prior",
+        "stage": "crushed",
+        "at": 0,
+        "load": [
+          0,
+          1.48,
+          2.667,
+          3.841,
+          4.808,
+          5.812,
+          6.923,
+          7.736,
+          8.666,
+          9.772,
+          10.476,
+          9.447,
+          8.097,
+          6.428,
+          4.919,
+          3.478
+        ],
+        "head": [
+          0,
+          0.8,
+          1.6,
+          2.4,
+          3.2,
+          4,
+          4.8,
+          5.6,
+          6.4,
+          7.2,
+          8,
+          8.8,
+          9.6,
+          10.4,
+          11.2,
+          12
+        ],
+        "peakLoad": 10.476,
+        "strength": 8.8,
+        "strengthMin": 8,
+        "sampleLength": 11,
+        "sampleMin": 10,
+        "terminal": true,
+        "passed": true,
+        "curveSummary": {
+          "points": 16,
+          "peakLoad": 10.476,
+          "strength": 8.8
+        },
+        "device": "prior-record"
+      },
+      {
+        "id": "press:w2",
+        "couponId": "w2",
+        "stage": "crushed",
+        "at": 27,
+        "load": [
+          0,
+          1.653,
+          2.98,
+          4.291,
+          5.372,
+          6.494,
+          7.735,
+          8.644,
+          9.683,
+          10.918,
+          11.705,
+          10.555,
+          9.047,
+          7.182,
+          5.496,
+          3.886
+        ],
+        "head": [
+          0,
+          0.8,
+          1.6,
+          2.4,
+          3.2,
+          4,
+          4.8,
+          5.6,
+          6.4,
+          7.2,
+          8,
+          8.8,
+          9.6,
+          10.4,
+          11.2,
+          12
+        ],
+        "peakLoad": 11.705,
+        "strength": 9.8,
+        "strengthMin": 8,
+        "sampleLength": 12,
+        "sampleMin": 10,
+        "headPosition": 12,
+        "device": "press",
+        "boot": 7,
+        "seq": 1,
+        "curveSummary": {
+          "points": 16,
+          "peakLoad": 11.705,
+          "strength": 9.8,
+          "headStart": 0,
+          "headEnd": 12
+        },
+        "terminal": true,
+        "passed": true,
+        "failureReason": null
+      }
+    ],
+    "qualifications": [
+      {
+        "id": "q-b4",
+        "kind": "direct",
+        "source": "prior-record",
+        "mold": "T0",
+        "cavity": "a",
+        "sampledInterval": [
+          40,
+          51
+        ],
+        "scope": [
+          0,
+          105
+        ],
+        "exactScope": false,
+        "coversAmbiguity": false,
+        "batches": [
+          "B-EARLY"
+        ],
+        "passed": true,
+        "strength": 9.1,
+        "strengthMin": 8,
+        "couponId": "c-b4-prior",
+        "resultId": "press:c-b4-prior",
+        "cutMark": "CM-b4-PRIOR-40-51",
+        "chain": {
+          "cutMark": "CM-b4-PRIOR-40-51",
+          "crushedAt": 0,
+          "curvePoints": 16
+        },
+        "at": 0
+      },
+      {
+        "id": "q-b3",
+        "kind": "direct",
+        "source": "prior-record",
+        "mold": "T0",
+        "cavity": "b",
+        "sampledInterval": [
+          10,
+          21
+        ],
+        "scope": [
+          0,
+          101
+        ],
+        "exactScope": false,
+        "coversAmbiguity": false,
+        "batches": [
+          "B-PRIOR"
+        ],
+        "passed": true,
+        "strength": 8.8,
+        "strengthMin": 8,
+        "couponId": "c-b3-prior",
+        "resultId": "press:c-b3-prior",
+        "cutMark": "CM-b3-PRIOR-10-21",
+        "chain": {
+          "cutMark": "CM-b3-PRIOR-10-21",
+          "crushedAt": 0,
+          "curvePoints": 16
+        },
+        "at": 0
+      },
+      {
+        "id": "q-inh-a",
+        "kind": "inherited",
+        "source": "shift-sampling-record",
+        "mold": "T1",
+        "cavity": "a",
+        "sampledInterval": [
+          0,
+          17
+        ],
+        "scope": [
+          0,
+          17
+        ],
+        "exactScope": false,
+        "coversAmbiguity": false,
+        "batches": [
+          "B1"
+        ],
+        "passed": true,
+        "strength": null,
+        "strengthMin": 8,
+        "resultId": null,
+        "couponId": null,
+        "cutMark": "PRIOR-SAMPLE-a",
+        "at": 0,
+        "note": "当班既有取样凭据；仅在同腔连续带且位于换料边界之外时可继承"
+      },
+      {
+        "id": "q-inh-b",
+        "kind": "inherited",
+        "source": "shift-sampling-record",
+        "mold": "T1",
+        "cavity": "b",
+        "sampledInterval": [
+          20,
+          110
+        ],
+        "scope": [
+          20,
+          110
+        ],
+        "exactScope": false,
+        "coversAmbiguity": false,
+        "batches": [
+          "B2"
+        ],
+        "passed": true,
+        "strength": null,
+        "strengthMin": 8,
+        "resultId": null,
+        "couponId": null,
+        "cutMark": "PRIOR-SAMPLE-b",
+        "at": 0,
+        "note": "当班既有取样凭据；仅在同腔连续带且位于换料边界之外时可继承"
+      },
+      {
+        "id": "q-w2",
+        "kind": "direct",
+        "source": "press-crush",
+        "mold": "T1",
+        "cavity": "a",
+        "sampledInterval": [
+          0,
+          12
+        ],
+        "scope": [
+          0,
+          17
+        ],
+        "exactScope": false,
+        "coversAmbiguity": false,
+        "batches": [
+          "B1"
+        ],
+        "passed": true,
+        "strength": 9.8,
+        "strengthMin": 8,
+        "couponId": "w2",
+        "resultId": "press:w2",
+        "cutMark": "CM-b7-WITNESS-w2",
+        "chain": {
+          "cutId": "b7:0-12",
+          "cutMark": "CM-b7-WITNESS-w2",
+          "cutAt": 0,
+          "mountedAt": 25,
+          "crushedAt": 27,
+          "curvePoints": 16
+        },
+        "failureReason": null,
+        "at": 27
+      }
+    ],
+    "demands": [
+      {
+        "id": "D1",
+        "title": "用途一：按最低连续长度接收整件或残件",
+        "policy": "length",
+        "minClass": "short",
+        "target": null,
+        "createdAt": 27,
+        "note": "接受长件（≥100）或合格残件短件（≥70），且材料覆盖完整"
+      },
+      {
+        "id": "D2",
+        "title": "用途二：跨换料腔分别留存可追破检结果",
+        "policy": "trace",
+        "minClass": "short",
+        "target": {
+          "mold": "T1",
+          "cavity": "b",
+          "transition": [
+            17,
+            20
+          ]
+        },
+        "createdAt": 27,
+        "note": "b8 所在腔 b 横跨 [17,20) 换料带，两侧必须各有本腔直接破检"
+      }
+    ],
+    "pickups": [
+      {
+        "id": "pickup:b3:0-101",
+        "opId": "device-receipt:b3:0-101:taken",
+        "demandId": null,
+        "unitId": "b3",
+        "partId": "b3",
+        "interval": [
+          0,
+          101
+        ],
+        "at": 20,
+        "via": "device-receipt",
+        "device": "counter",
+        "phase": "taken",
+        "status": "loaded",
+        "offline": false
+      },
+      {
+        "id": "P-0002",
+        "opId": "LIVE-b4-W:load",
+        "demandId": "D1",
+        "unitId": "b4",
+        "partId": "b4",
+        "interval": [
+          0,
+          105
+        ],
+        "at": 27,
+        "via": "live",
+        "offline": false,
+        "cachedAt": null,
+        "status": "signed"
+      }
+    ],
+    "signoffs": [
+      {
+        "id": "s:P-0002",
+        "pickupId": "P-0002",
+        "opId": "LIVE-b4-W:sign",
+        "demandId": "D1",
+        "unitId": "b4",
+        "partId": "b4",
+        "interval": [
+          0,
+          105
+        ],
+        "at": 27,
+        "via": "live",
+        "offline": false
+      }
+    ],
+    "gaps": [],
+    "observationCount": 6,
+    "eventCount": 35,
+    "recentEvents": [
+      {
+        "seq": 1,
+        "at": 0,
+        "type": "batch-registered",
+        "batch": {
+          "id": "B-EARLY",
+          "label": "早期独立批次 B-EARLY（T0）",
+          "bornAt": 0,
+          "origin": "prior-record",
+          "note": ""
+        }
+      },
+      {
+        "seq": 2,
+        "at": 0,
+        "type": "part-registered",
+        "part": {
+          "id": "b4",
+          "mold": "T0",
+          "cavity": "a",
+          "band": [
+            0,
+            105
+          ],
+          "shape": [
+            0,
+            105
+          ],
+          "batchId": "B-EARLY",
+          "source": "prior-independent",
+          "lineage": null,
+          "registeredAt": 0
+        },
+        "unit": {
+          "id": "b4",
+          "partId": "b4",
+          "cavity": "a",
+          "interval": [
+            0,
+            105
+          ],
+          "length": 105,
+          "status": "signed",
+          "createdAt": 0,
+          "lineage": "whole"
+        }
+      },
+      {
+        "seq": 3,
+        "at": 0,
+        "type": "batch-registered",
+        "batch": {
+          "id": "B-PRIOR",
+          "label": "早班批次 B-PRIOR",
+          "bornAt": 0,
+          "origin": "prior-record",
+          "note": ""
+        }
+      },
+      {
+        "seq": 4,
+        "at": 0,
+        "type": "part-registered",
+        "part": {
+          "id": "b3",
+          "mold": "T0",
+          "cavity": "b",
+          "band": [
+            0,
+            101
+          ],
+          "shape": [
+            0,
+            101
+          ],
+          "batchId": "B-PRIOR",
+          "source": "prior-shift",
+          "lineage": null,
+          "registeredAt": 0
+        },
+        "unit": {
+          "id": "b3",
+          "partId": "b3",
+          "cavity": "b",
+          "interval": [
+            0,
+            101
+          ],
+          "length": 101,
+          "status": "loaded",
+          "createdAt": 0,
+          "lineage": "whole"
+        }
+      },
+      {
+        "seq": 5,
+        "at": 0,
+        "type": "part-registered",
+        "part": {
+          "id": "b7",
+          "mold": "T1",
+          "cavity": "a",
+          "band": [
+            0,
+            110
+          ],
+          "shape": [
+            0,
+            110
+          ],
+          "batchId": null,
+          "source": "retained-witness-catalog",
+          "lineage": {
+            "witness": "w2"
+          },
+          "registeredAt": 0
+        },
+        "unit": {
+          "id": "b7",
+          "partId": "b7",
+          "cavity": "a",
+          "interval": [
+            0,
+            110
+          ],
+          "length": 110,
+          "status": "superseded",
+          "createdAt": 0,
+          "lineage": "whole"
+        }
+      },
+      {
+        "seq": 6,
+        "at": 0,
+        "type": "coupon-cut",
+        "coupon": {
+          "id": "w2",
+          "partId": "b7",
+          "cavity": "a",
+          "mold": "T1",
+          "interval": [
+            0,
+            12
+          ],
+          "length": 12,
+          "cutId": "b7:0-12",
+          "mark": "CM-b7-WITNESS-w2",
+          "status": "crushed",
+          "mountedAt": 25,
+          "experimentId": "EXP-W",
+          "resultId": "press:w2",
+          "createdAt": 0,
+          "mountFixture": "press-2"
+        },
+        "cutMark": "CM-b7-WITNESS-w2"
+      },
+      {
+        "seq": 7,
+        "at": 0,
+        "type": "cut-completed",
+        "cut": {
+          "id": "cut:b7:0-12",
+          "key": "b7:0-12",
+          "partId": "b7",
+          "from": 0,
+          "to": 12,
+          "interval": [
+            0,
+            12
+          ],
+          "length": 12,
+          "stage": "cut",
+          "mark": "CM-b7-WITNESS-w2",
+          "at": 0,
+          "device": "retained",
+          "kerf": null,
+          "couponId": "w2"
+        },
+        "coupon": {
+          "id": "w2",
+          "partId": "b7",
+          "cavity": "a",
+          "mold": "T1",
+          "interval": [
+            0,
+            12
+          ],
+          "length": 12,
+          "cutId": "b7:0-12",
+          "mark": "CM-b7-WITNESS-w2",
+          "status": "crushed",
+          "mountedAt": 25,
+          "experimentId": "EXP-W",
+          "resultId": "press:w2",
+          "createdAt": 0,
+          "mountFixture": "press-2"
+        }
+      },
+      {
+        "seq": 8,
+        "at": 5,
+        "type": "observation",
+        "observation": {
+          "device": "old",
+          "at": 5,
+          "boot": 2,
+          "seq": 1,
+          "kind": "eject",
+          "body": {
+            "mold": "T1",
+            "stroke": 41,
+            "cavities": [
+              "a",
+              "b"
+            ],
+            "feedTicks": [
+              12,
+              32
+            ]
+          }
+        }
+      },
+      {
+        "seq": 9,
+        "at": 5,
+        "type": "mold-eject",
+        "cycle": {
+          "key": "T1:41",
+          "mold": "T1",
+          "stroke": 41,
+          "cavities": [
+            "a",
+            "b"
+          ],
+          "feedTicks": [
+            12,
+            32
+          ],
+          "at": 5,
+          "device": "old",
+          "boot": 2,
+          "seq": 1
+        }
+      },
+      {
+        "seq": 10,
+        "at": 11,
+        "type": "observation",
+        "observation": {
+          "device": "new",
+          "at": 11,
+          "boot": 3,
+          "seq": 1,
+          "kind": "position",
+          "body": {
+            "part": "b8",
+            "cavity": "b",
+            "feedBand": [
+              0,
+              110
+            ]
+          }
+        }
+      },
+      {
+        "seq": 11,
+        "at": 11,
+        "type": "part-registered",
+        "part": {
+          "id": "b8",
+          "mold": "T1",
+          "cavity": "b",
+          "band": [
+            0,
+            110
+          ],
+          "shape": [
+            0,
+            110
+          ],
+          "batchId": null,
+          "source": "device:new:position",
+          "lineage": null,
+          "registeredAt": 11
+        },
+        "unit": {
+          "id": "b8",
+          "partId": "b8",
+          "cavity": "b",
+          "interval": [
+            0,
+            110
+          ],
+          "length": 110,
+          "status": "available",
+          "createdAt": 11,
+          "lineage": "whole"
+        }
+      },
+      {
+        "seq": 12,
+        "at": 11,
+        "type": "probe-position",
+        "part": {
+          "id": "b8",
+          "mold": "T1",
+          "cavity": "b",
+          "band": [
+            0,
+            110
+          ],
+          "shape": [
+            0,
+            110
+          ],
+          "batchId": null,
+          "source": "device:new:position",
+          "lineage": null,
+          "registeredAt": 11
+        },
+        "device": "new"
+      },
+      {
+        "seq": 13,
+        "at": 13,
+        "type": "observation",
+        "observation": {
+          "device": "sensor",
+          "at": 13,
+          "boot": 4,
+          "seq": 1,
+          "kind": "transition",
+          "body": {
+            "mold": "T1",
+            "band": [
+              17,
+              20
+            ]
+          }
+        }
+      },
+      {
+        "seq": 14,
+        "at": 13,
+        "type": "batch-registered",
+        "batch": {
+          "id": "T1-OLD",
+          "label": "换料前批次",
+          "bornAt": 13,
+          "origin": "device:sensor:transition",
+          "note": ""
+        }
+      },
+      {
+        "seq": 15,
+        "at": 13,
+        "type": "batch-registered",
+        "batch": {
+          "id": "T1-NEW",
+          "label": "换料后批次",
+          "bornAt": 13,
+          "origin": "device:sensor:transition",
+          "note": ""
+        }
+      },
+      {
+        "seq": 16,
+        "at": 13,
+        "type": "feed-change-declared",
+        "zone": {
+          "id": "Z-0001",
+          "key": "T1:17-20",
+          "mold": "T1",
+          "interval": [
+            17,
+            20
+          ],
+          "units": "position",
+          "batches": [
+            "B1",
+            "B2"
+          ],
+          "ambiguous": true,
+          "definiteSeam": false,
+          "at": 13,
+          "source": "device:sensor:transition"
+        }
+      },
+      {
+        "seq": 17,
+        "at": 13,
+        "type": "transition-observed",
+        "zone": {
+          "id": "Z-0001",
+          "key": "T1:17-20",
+          "mold": "T1",
+          "interval": [
+            17,
+            20
+          ],
+          "units": "position",
+          "batches": [
+            "B1",
+            "B2"
+          ],
+          "ambiguous": true,
+          "definiteSeam": false,
+          "at": 13,
+          "source": "device:sensor:transition"
+        },
+        "device": "sensor"
+      },
+      {
+        "seq": 18,
+        "at": 13,
+        "type": "batch-registered",
+        "batch": {
+          "id": "B1",
+          "label": "换料前再生料 B1（进料脉冲 12 段）",
+          "bornAt": 13,
+          "origin": "station-after-sensor-transition",
+          "note": ""
+        }
+      },
+      {
+        "seq": 19,
+        "at": 13,
+        "type": "batch-registered",
+        "batch": {
+          "id": "B2",
+          "label": "换料后再生料 B2（进料脉冲 32 段）",
+          "bornAt": 13,
+          "origin": "station-after-sensor-transition",
+          "note": ""
+        }
+      },
+      {
+        "seq": 20,
+        "at": 13,
+        "type": "feed-change-updated",
+        "zone": {
+          "id": "Z-0001",
+          "key": "T1:17-20",
+          "mold": "T1",
+          "interval": [
+            17,
+            20
+          ],
+          "units": "position",
+          "batches": [
+            "B1",
+            "B2"
+          ],
+          "ambiguous": true,
+          "definiteSeam": false,
+          "at": 13,
+          "source": "device:sensor:transition"
+        }
+      },
+      {
+        "seq": 21,
+        "at": 13,
+        "type": "qualification-inherited",
+        "qualification": {
+          "id": "q-inh-a",
+          "kind": "inherited",
+          "source": "shift-sampling-record",
+          "mold": "T1",
+          "cavity": "a",
+          "sampledInterval": [
+            0,
+            17
+          ],
+          "scope": [
+            0,
+            17
+          ],
+          "exactScope": false,
+          "coversAmbiguity": false,
+          "batches": [
+            "B1"
+          ],
+          "passed": true,
+          "strength": null,
+          "strengthMin": 8,
+          "resultId": null,
+          "couponId": null,
+          "cutMark": "PRIOR-SAMPLE-a",
+          "at": 0,
+          "note": "当班既有取样凭据；仅在同腔连续带且位于换料边界之外时可继承"
+        }
+      },
+      {
+        "seq": 22,
+        "at": 13,
+        "type": "qualification-inherited",
+        "qualification": {
+          "id": "q-inh-b",
+          "kind": "inherited",
+          "source": "shift-sampling-record",
+          "mold": "T1",
+          "cavity": "b",
+          "sampledInterval": [
+            20,
+            110
+          ],
+          "scope": [
+            20,
+            110
+          ],
+          "exactScope": false,
+          "coversAmbiguity": false,
+          "batches": [
+            "B2"
+          ],
+          "passed": true,
+          "strength": null,
+          "strengthMin": 8,
+          "resultId": null,
+          "couponId": null,
+          "cutMark": "PRIOR-SAMPLE-b",
+          "at": 0,
+          "note": "当班既有取样凭据；仅在同腔连续带且位于换料边界之外时可继承"
+        }
+      },
+      {
+        "seq": 23,
+        "at": 15,
+        "type": "observation",
+        "observation": {
+          "device": "actuator",
+          "at": 15,
+          "boot": 5,
+          "seq": 1,
+          "kind": "cut",
+          "body": {
+            "part": "b8",
+            "from": 5,
+            "to": 16,
+            "stage": "requested"
+          }
+        }
+      },
+      {
+        "seq": 24,
+        "at": 15,
+        "type": "cut-requested",
+        "cut": {
+          "id": "cut:b8:5-16",
+          "key": "b8:5-16",
+          "partId": "b8",
+          "from": 5,
+          "to": 16,
+          "interval": [
+            5,
+            16
+          ],
+          "length": 11,
+          "stage": "requested",
+          "mark": null,
+          "at": 15,
+          "device": "actuator",
+          "couponId": null
+        }
+      },
+      {
+        "seq": 25,
+        "at": 15,
+        "type": "cut-decision",
+        "part": "b8",
+        "interval": [
+          5,
+          16
+        ],
+        "decision": "defer",
+        "reason": "见证路线：不切 b8，长件保持完整待交"
+      },
+      {
+        "seq": 26,
+        "at": 20,
+        "type": "observation",
+        "observation": {
+          "device": "counter",
+          "at": 20,
+          "boot": 6,
+          "seq": 1,
+          "kind": "receipt",
+          "body": {
+            "part": "b3",
+            "portion": [
+              0,
+              101
+            ],
+            "phase": "taken"
+          }
+        }
+      },
+      {
+        "seq": 27,
+        "at": 20,
+        "type": "receipt-pickup",
+        "pickup": {
+          "id": "pickup:b3:0-101",
+          "opId": "device-receipt:b3:0-101:taken",
+          "demandId": null,
+          "unitId": "b3",
+          "partId": "b3",
+          "interval": [
+            0,
+            101
+          ],
+          "at": 20,
+          "via": "device-receipt",
+          "device": "counter",
+          "phase": "taken",
+          "status": "loaded",
+          "offline": false
+        }
+      },
+      {
+        "seq": 28,
+        "at": 20,
+        "type": "coupon-mounted",
+        "coupon": {
+          "id": "w2",
+          "partId": "b7",
+          "cavity": "a",
+          "mold": "T1",
+          "interval": [
+            0,
+            12
+          ],
+          "length": 12,
+          "cutId": "b7:0-12",
+          "mark": "CM-b7-WITNESS-w2",
+          "status": "crushed",
+          "mountedAt": 25,
+          "experimentId": "EXP-W",
+          "resultId": "press:w2",
+          "createdAt": 0,
+          "mountFixture": "press-2"
+        }
+      },
+      {
+        "seq": 29,
+        "at": 20,
+        "type": "experiment-started",
+        "experiment": {
+          "id": "EXP-W",
+          "couponId": "w2",
+          "at": 26,
+          "status": "completed",
+          "destroyed": true,
+          "note": "",
+          "completedAt": 27
+        },
+        "couponId": "w2",
+        "destroyed": false
+      },
+      {
+        "seq": 30,
+        "at": 27,
+        "type": "observation",
+        "observation": {
+          "device": "press",
+          "at": 27,
+          "boot": 7,
+          "seq": 1,
+          "kind": "press",
+          "body": {
+            "coupon": "w2",
+            "stage": "crushed",
+            "load": [
+              0,
+              1.653,
+              2.98,
+              4.291,
+              5.372,
+              6.494,
+              7.735,
+              8.644,
+              9.683,
+              10.918,
+              11.705,
+              10.555,
+              9.047,
+              7.182,
+              5.496,
+              3.886
+            ],
+            "head": [
+              0,
+              0.8,
+              1.6,
+              2.4,
+              3.2,
+              4,
+              4.8,
+              5.6,
+              6.4,
+              7.2,
+              8,
+              8.8,
+              9.6,
+              10.4,
+              11.2,
+              12
+            ],
+            "peakLoad": 11.705,
+            "strength": 9.8
+          }
+        }
+      },
+      {
+        "seq": 31,
+        "at": 27,
+        "type": "qualification-issued",
+        "qualification": {
+          "id": "q-w2",
+          "kind": "direct",
+          "source": "press-crush",
+          "mold": "T1",
+          "cavity": "a",
+          "sampledInterval": [
+            0,
+            12
+          ],
+          "scope": [
+            0,
+            17
+          ],
+          "exactScope": false,
+          "coversAmbiguity": false,
+          "batches": [
+            "B1"
+          ],
+          "passed": true,
+          "strength": 9.8,
+          "strengthMin": 8,
+          "couponId": "w2",
+          "resultId": "press:w2",
+          "cutMark": "CM-b7-WITNESS-w2",
+          "chain": {
+            "cutId": "b7:0-12",
+            "cutMark": "CM-b7-WITNESS-w2",
+            "cutAt": 0,
+            "mountedAt": 25,
+            "crushedAt": 27,
+            "curvePoints": 16
+          },
+          "failureReason": null,
+          "at": 27
+        },
+        "result": {
+          "id": "press:w2",
+          "couponId": "w2",
+          "stage": "crushed",
+          "at": 27,
+          "load": [
+            0,
+            1.653,
+            2.98,
+            4.291,
+            5.372,
+            6.494,
+            7.735,
+            8.644,
+            9.683,
+            10.918,
+            11.705,
+            10.555,
+            9.047,
+            7.182,
+            5.496,
+            3.886
+          ],
+          "head": [
+            0,
+            0.8,
+            1.6,
+            2.4,
+            3.2,
+            4,
+            4.8,
+            5.6,
+            6.4,
+            7.2,
+            8,
+            8.8,
+            9.6,
+            10.4,
+            11.2,
+            12
+          ],
+          "peakLoad": 11.705,
+          "strength": 9.8,
+          "strengthMin": 8,
+          "sampleLength": 12,
+          "sampleMin": 10,
+          "headPosition": 12,
+          "device": "press",
+          "boot": 7,
+          "seq": 1,
+          "curveSummary": {
+            "points": 16,
+            "peakLoad": 11.705,
+            "strength": 9.8,
+            "headStart": 0,
+            "headEnd": 12
+          },
+          "terminal": true,
+          "passed": true,
+          "failureReason": null
+        }
+      },
+      {
+        "seq": 32,
+        "at": 27,
+        "type": "demand-created",
+        "demand": {
+          "id": "D1",
+          "title": "用途一：按最低连续长度接收整件或残件",
+          "policy": "length",
+          "minClass": "short",
+          "target": null,
+          "createdAt": 27,
+          "note": "接受长件（≥100）或合格残件短件（≥70），且材料覆盖完整"
+        }
+      },
+      {
+        "seq": 33,
+        "at": 27,
+        "type": "demand-created",
+        "demand": {
+          "id": "D2",
+          "title": "用途二：跨换料腔分别留存可追破检结果",
+          "policy": "trace",
+          "minClass": "short",
+          "target": {
+            "mold": "T1",
+            "cavity": "b",
+            "transition": [
+              17,
+              20
+            ]
+          },
+          "createdAt": 27,
+          "note": "b8 所在腔 b 横跨 [17,20) 换料带，两侧必须各有本腔直接破检"
+        }
+      },
+      {
+        "seq": 34,
+        "at": 27,
+        "type": "pickup-confirmed",
+        "pickup": {
+          "id": "P-0002",
+          "opId": "LIVE-b4-W:load",
+          "demandId": "D1",
+          "unitId": "b4",
+          "partId": "b4",
+          "interval": [
+            0,
+            105
+          ],
+          "at": 27,
+          "via": "live",
+          "offline": false,
+          "cachedAt": null,
+          "status": "signed"
+        }
+      },
+      {
+        "seq": 35,
+        "at": 27,
+        "type": "pickup-signed",
+        "signoff": {
+          "id": "s:P-0002",
+          "pickupId": "P-0002",
+          "opId": "LIVE-b4-W:sign",
+          "demandId": "D1",
+          "unitId": "b4",
+          "partId": "b4",
+          "interval": [
+            0,
+            105
+          ],
+          "at": 27,
+          "via": "live",
+          "offline": false
+        }
+      }
+    ]
+  },
+  "curves": [
+    {
+      "id": "press:c-b4-prior",
+      "couponId": "c-b4-prior",
+      "strength": 9.1,
+      "passed": true,
+      "peakLoad": 10.827,
+      "load": [
+        0,
+        1.529,
+        2.757,
+        3.97,
+        4.969,
+        6.007,
+        7.155,
+        7.996,
+        8.957,
+        10.099,
+        10.827,
+        9.763,
+        8.369,
+        6.643,
+        5.084,
+        3.595
+      ],
+      "head": [
+        0,
+        0.8,
+        1.6,
+        2.4,
+        3.2,
+        4,
+        4.8,
+        5.6,
+        6.4,
+        7.2,
+        8,
+        8.8,
+        9.6,
+        10.4,
+        11.2,
+        12
+      ],
+      "at": 0
+    },
+    {
+      "id": "press:c-b3-prior",
+      "couponId": "c-b3-prior",
+      "strength": 8.8,
+      "passed": true,
+      "peakLoad": 10.476,
+      "load": [
+        0,
+        1.48,
+        2.667,
+        3.841,
+        4.808,
+        5.812,
+        6.923,
+        7.736,
+        8.666,
+        9.772,
+        10.476,
+        9.447,
+        8.097,
+        6.428,
+        4.919,
+        3.478
+      ],
+      "head": [
+        0,
+        0.8,
+        1.6,
+        2.4,
+        3.2,
+        4,
+        4.8,
+        5.6,
+        6.4,
+        7.2,
+        8,
+        8.8,
+        9.6,
+        10.4,
+        11.2,
+        12
+      ],
+      "at": 0
+    },
+    {
+      "id": "press:w2",
+      "couponId": "w2",
+      "strength": 9.8,
+      "passed": true,
+      "peakLoad": 11.705,
+      "load": [
+        0,
+        1.653,
+        2.98,
+        4.291,
+        5.372,
+        6.494,
+        7.735,
+        8.644,
+        9.683,
+        10.918,
+        11.705,
+        10.555,
+        9.047,
+        7.182,
+        5.496,
+        3.886
+      ],
+      "head": [
+        0,
+        0.8,
+        1.6,
+        2.4,
+        3.2,
+        4,
+        4.8,
+        5.6,
+        6.4,
+        7.2,
+        8,
+        8.8,
+        9.6,
+        10.4,
+        11.2,
+        12
+      ],
+      "at": 27
+    }
+  ]
+}

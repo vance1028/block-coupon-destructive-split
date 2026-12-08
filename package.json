@@ -2,11 +2,24 @@
   "name": "block-coupon-destructive-split",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
+  "main": "./src/index.mjs",
+  "exports": {
+    ".": "./src/index.mjs",
+    "./tools/device.mjs": "./tools/device.mjs",
+    "./fixtures/scenario.json": "./fixtures/scenario.json"
+  },
   "engines": {
     "node": "22.14.0"
   },
   "scripts": {
     "test": "node --test",
-    "fixture": "node tools/device.mjs"
-  }
+    "fixture": "node tools/device.mjs",
+    "demo": "node src/cli.mjs demo --path full",
+    "demo:all": "node src/cli.mjs demo --path witness && node src/cli.mjs demo --path aliquots && node src/cli.mjs demo --path full",
+    "serve": "node src/cli.mjs serve",
+    "showcase": "node src/cli.mjs demo --path full --keep",
+    "connect": "node src/cli.mjs connect"
+  },
+  "description": "再生砌块中试站：本地取样、破检证据链与按腔追溯的采购接收（Node.js 零依赖，含本机合成台架）"
 }
